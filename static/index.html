@@ -2,49 +2,216 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#075e54">
 <title>Assistente de Aluguéis</title>
 <style>
-  :root { --verde: #064e3b; --fundo: #f3f4f6; --usuario: #d1fae5; --agente: #ffffff; }
+  :root {
+    --topo: #075e54;          /* barra superior */
+    --destaque: #00a884;      /* botão de enviar, links */
+    --fundo: #efeae2;         /* papel de parede da conversa */
+    --bolha-eu: #d9fdd3;      /* mensagem do usuário */
+    --bolha-ele: #ffffff;     /* mensagem do agente */
+    --texto: #111b21;
+    --texto-2: #667781;
+    --tique: #53bdeb;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, Arial, sans-serif; background: var(--fundo); color: #111; display: flex; flex-direction: column; height: 100vh; }
-  header { background: var(--verde); color: #fff; padding: 12px 16px; }
-  header h1 { margin: 0; font-size: 1.1rem; }
-  header p { margin: 2px 0 0; font-size: .85rem; opacity: .85; }
-  #mensagens { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; line-height: 1.45; }
-  .user { align-self: flex-end; background: var(--usuario); }
-  .model { align-self: flex-start; background: var(--agente); border: 1px solid #e5e7eb; }
-  .erro { align-self: center; color: #b91c1c; font-size: .9rem; }
-  .ferramentas { font-size: .75rem; color: #555; margin-top: 6px; }
-  form { display: flex; gap: 8px; padding: 12px; background: #fff; border-top: 1px solid #e5e7eb; }
-  input { flex: 1; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
-  button { background: var(--verde); color: #fff; border: 0; border-radius: 8px; padding: 0 18px; font-size: 1rem; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: wait; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--texto); background: #d1d7db;
+    display: flex; justify-content: center;
+  }
+  .app {
+    width: 100%; max-width: 900px; height: 100dvh;
+    display: flex; flex-direction: column; background: var(--fundo);
+    box-shadow: 0 0 24px rgba(0,0,0,.12);
+  }
+
+  /* ---------- barra superior ---------- */
+  header {
+    background: var(--topo); color: #fff; padding: 10px 12px;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+  }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    background: #dfe5e7; display: grid; place-items: center; font-size: 22px;
+  }
+  .contato { flex: 1; min-width: 0; }
+  .contato h1 { margin: 0; font-size: 1.02rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status { margin: 1px 0 0; font-size: .8rem; opacity: .85; }
+  .icone {
+    background: none; border: 0; color: #fff; cursor: pointer; padding: 8px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .icone:hover { background: rgba(255,255,255,.12); }
+
+  /* ---------- área da conversa ---------- */
+  #mensagens {
+    flex: 1; overflow-y: auto; padding: 12px 6% 8px;
+    display: flex; flex-direction: column; gap: 3px;
+    background-color: var(--fundo);
+    background-image:
+      radial-gradient(rgba(0,0,0,.035) 1.2px, transparent 1.3px),
+      radial-gradient(rgba(0,0,0,.025) 1px, transparent 1.1px);
+    background-size: 26px 26px, 17px 17px;
+    background-position: 0 0, 9px 11px;
+  }
+  .aviso {
+    align-self: center; text-align: center; max-width: 88%;
+    background: #fff3c4; color: #54656f; font-size: .78rem; line-height: 1.4;
+    padding: 6px 12px; border-radius: 8px; margin: 6px 0 10px;
+    box-shadow: 0 1px .5px rgba(11,20,26,.13);
+  }
+  .dia {
+    align-self: center; background: #fff; color: var(--texto-2); font-size: .75rem;
+    padding: 5px 12px; border-radius: 8px; margin: 4px 0; box-shadow: 0 1px .5px rgba(11,20,26,.13);
+  }
+
+  .msg {
+    position: relative; max-width: min(78%, 560px); padding: 6px 9px 8px;
+    border-radius: 8px; line-height: 1.4; font-size: .94rem;
+    box-shadow: 0 1px .5px rgba(11,20,26,.13);
+    white-space: pre-wrap; word-wrap: break-word;
+    animation: entrar .18s ease-out;
+  }
+  @keyframes entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg.user  { align-self: flex-end;   background: var(--bolha-eu);  }
+  .msg.model { align-self: flex-start; background: var(--bolha-ele); }
+  /* "rabinho" só na primeira bolha de cada sequência */
+  .msg.cauda.user  { border-top-right-radius: 0; margin-top: 6px; }
+  .msg.cauda.model { border-top-left-radius: 0;  margin-top: 6px; }
+  .msg.cauda.user::before, .msg.cauda.model::before {
+    content: ""; position: absolute; top: 0; width: 8px; height: 13px;
+  }
+  .msg.cauda.user::before  { right: -8px; background: linear-gradient(to bottom left, var(--bolha-eu) 50%, transparent 50%); }
+  .msg.cauda.model::before { left: -8px;  background: linear-gradient(to bottom right, var(--bolha-ele) 50%, transparent 50%); }
+
+  .meta {
+    float: right; margin: 6px 0 -4px 12px; font-size: .68rem; color: var(--texto-2);
+    display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  }
+  .meta svg { width: 16px; height: 11px; }
+  .ferramentas {
+    clear: both; margin-top: 6px; padding: 5px 7px; border-radius: 6px;
+    background: rgba(0,168,132,.08); border-left: 3px solid var(--destaque);
+    font-size: .72rem; color: #3b4a54; white-space: normal;
+  }
+  .msg.erro { align-self: center; background: #ffe2e0; color: #8a1c13; font-size: .85rem; text-align: center; }
+
+  /* "digitando..." */
+  .digitando { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .digitando span {
+    width: 7px; height: 7px; border-radius: 50%; background: #8696a0;
+    animation: pular 1.2s infinite ease-in-out;
+  }
+  .digitando span:nth-child(2) { animation-delay: .15s; }
+  .digitando span:nth-child(3) { animation-delay: .3s; }
+  @keyframes pular { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  /* sugestões clicáveis */
+  #sugestoes { display: flex; gap: 6px; overflow-x: auto; padding: 6px 10px 2px; flex-shrink: 0; scrollbar-width: none; }
+  #sugestoes::-webkit-scrollbar { display: none; }
+  #sugestoes button {
+    flex-shrink: 0; border: 1px solid #d1d7db; background: #fff; color: #008069;
+    border-radius: 18px; padding: 6px 12px; font-size: .8rem; cursor: pointer; font-family: inherit;
+  }
+  #sugestoes button:hover { background: #f0f2f5; }
+
+  /* ---------- barra de digitação ---------- */
+  form {
+    display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    flex-shrink: 0;
+  }
+  .campo {
+    flex: 1; display: flex; align-items: center; background: #fff; border-radius: 24px;
+    padding: 0 14px; min-height: 46px; box-shadow: 0 1px .5px rgba(11,20,26,.13);
+  }
+  #entrada {
+    flex: 1; border: 0; outline: none; font: inherit; font-size: .97rem; background: transparent; padding: 12px 0;
+  }
+  #enviar {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; flex-shrink: 0; cursor: pointer;
+    background: var(--destaque); color: #fff; display: grid; place-items: center;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .1s;
+  }
+  #enviar:active { transform: scale(.94); }
+  #enviar:disabled { opacity: .55; cursor: wait; }
+
+  @media (max-width: 600px) {
+    #mensagens { padding: 10px 10px 6px; }
+    .msg { max-width: 86%; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>Assistente de Aluguéis</h1>
-  <p>Pergunte sobre os dados ou peça uma estimativa de aluguel.</p>
-</header>
-<main id="mensagens" aria-live="polite"></main>
-<div style="text-align:center;padding:4px;background:#fff"><button id="nova" type="button" style="background:#e5e7eb;color:#111;padding:6px 14px">🧹 Nova conversa</button></div>
-<form id="form">
-  <input id="entrada" autocomplete="off" maxlength="1000" placeholder="Ex.: Qual bairro tem o aluguel médio mais alto?" required>
-  <button id="enviar">Enviar</button>
-</form>
+<div class="app">
+  <header>
+    <div class="avatar" aria-hidden="true">🤖</div>
+    <div class="contato">
+      <h1 id="titulo">Assistente de Aluguéis</h1>
+      <p id="status">online</p>
+    </div>
+    <button id="nova" class="icone" type="button" title="Nova conversa" aria-label="Nova conversa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.74 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    </button>
+  </header>
+
+  <main id="mensagens" aria-live="polite"></main>
+
+  <div id="sugestoes"></div>
+
+  <form id="form">
+    <div class="campo">
+      <input id="entrada" autocomplete="off" maxlength="1000" placeholder="Mensagem" required>
+    </div>
+    <button id="enviar" aria-label="Enviar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </form>
+</div>
+
 <script>
+  // ---- textos da página (troquem aqui quando mudarem o dataset) ----
+  const BOAS_VINDAS = "Olá! 👋 Posso responder perguntas sobre o dataset de aluguéis ou estimar o aluguel de um imóvel.";
+  const SUGESTOES = [
+    "Qual bairro tem o aluguel médio mais alto?",
+    "Quanto custa um apê de 80 m², 2 quartos, 1 vaga no Centro?",
+    "O modelo é confiável?",
+    "Explique o modelo para um leigo",
+  ];
+
   const historico = [];                       // [{papel: "user"|"model", texto}]
   const caixa = document.getElementById("mensagens");
   const form = document.getElementById("form");
   const entrada = document.getElementById("entrada");
   const botao = document.getElementById("enviar");
+  const status = document.getElementById("status");
+  let ultimoAutor = null;
+
+  const TIQUES = '<svg viewBox="0 0 16 11" fill="#53bdeb"><path d="M11.07.66 5.4 7.2 3.03 4.86l-.93.94 3.34 3.3L12.07 1.5zM14.9.66 9.23 7.2l-.66-.65-.93.94 1.63 1.6L15.9 1.5z"/></svg>';
+
+  function hora() {
+    return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function rolar() { caixa.scrollTop = caixa.scrollHeight; }
 
   function mostrar(texto, classe, etapas) {
     const div = document.createElement("div");
     div.className = "msg " + classe;
-    div.textContent = texto;                  // textContent evita injeção de HTML (XSS)
+    if (classe !== "erro" && classe !== ultimoAutor) div.classList.add("cauda");
+    ultimoAutor = classe;
+    div.appendChild(document.createTextNode(texto));   // textContent evita injeção de HTML (XSS)
+
+    if (classe !== "erro") {
+      const meta = document.createElement("span");
+      meta.className = "meta";
+      meta.textContent = hora();
+      if (classe === "user") meta.insertAdjacentHTML("beforeend", TIQUES);   // SVG fixo, não vem do usuário
+      div.appendChild(meta);
+    }
     if (etapas && etapas.length) {               // mostra o que o agente fez: RAG, modelo, verificação...
       const f = document.createElement("div");
       f.className = "ferramentas";
@@ -52,24 +219,59 @@
       div.appendChild(f);
     }
     caixa.appendChild(div);
-    caixa.scrollTop = caixa.scrollHeight;
+    rolar();
+    return div;
   }
 
-  const BOAS_VINDAS = "Olá! Posso responder perguntas sobre o dataset de aluguéis ou estimar o aluguel de um imóvel.";
-  mostrar(BOAS_VINDAS, "model");
-  document.getElementById("nova").addEventListener("click", () => {   // esquece a conversa anterior
+  function mostrarDigitando() {
+    const div = document.createElement("div");
+    div.className = "msg model" + (ultimoAutor !== "model" ? " cauda" : "");
+    div.innerHTML = '<span class="digitando"><span></span><span></span><span></span></span>';
+    caixa.appendChild(div);
+    rolar();
+    return div;
+  }
+
+  function iniciar() {
     historico.length = 0;
     caixa.innerHTML = "";
+    ultimoAutor = null;
+    const dia = document.createElement("div");
+    dia.className = "dia"; dia.textContent = "Hoje";
+    caixa.appendChild(dia);
+    const aviso = document.createElement("div");
+    aviso.className = "aviso";
+    aviso.textContent = "🔒 Os números vêm do dataset e do modelo de ML. Toque em 🔧 abaixo de cada resposta para ver as etapas usadas.";
+    caixa.appendChild(aviso);
     mostrar(BOAS_VINDAS, "model");
-  });
+    montarSugestoes();
+  }
+
+  function montarSugestoes() {
+    const area = document.getElementById("sugestoes");
+    area.innerHTML = "";
+    SUGESTOES.forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = s;
+      b.addEventListener("click", () => { entrada.value = s; form.requestSubmit(); });
+      area.appendChild(b);
+    });
+  }
+
+  document.getElementById("nova").addEventListener("click", iniciar);   // esquece a conversa anterior
+  iniciar();
 
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const texto = entrada.value.trim();
-    if (!texto) return;
+    if (!texto || botao.disabled) return;
+    document.getElementById("sugestoes").innerHTML = "";
     mostrar(texto, "user");
     entrada.value = "";
     botao.disabled = true;
+    status.textContent = "digitando...";
+    const bolha = mostrarDigitando();
+    const acordando = setTimeout(() => { status.textContent = "acordando o servidor, aguarde..."; }, 8000);
     try {
       const limite = new AbortController();
       const relogio = setTimeout(() => limite.abort(), 55000);      // desiste depois de 55 s
@@ -82,11 +284,15 @@
       clearTimeout(relogio);
       const dados = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(dados.erro || "Erro no servidor");
+      bolha.remove(); ultimoAutor = "user";
       mostrar(dados.resposta, "model", dados.etapas);
       historico.push({ papel: "user", texto }, { papel: "model", texto: dados.resposta });
     } catch (e) {
+      bolha.remove(); ultimoAutor = "user";
       mostrar("⚠️ " + (e.name === "AbortError" ? "O servidor demorou demais. Se o app estava dormindo, tente de novo." : e.message), "erro");
     } finally {
+      clearTimeout(acordando);
+      status.textContent = "online";
       botao.disabled = false;
       entrada.focus();
     }
