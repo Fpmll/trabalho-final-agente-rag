@@ -163,7 +163,8 @@ def verificar(resposta: str, contexto: dict, textos_confiaveis: list[str]) -> li
         if abs(n) < 10 and n.is_integer() and not pct:
             continue
         tol = 0.01 if casas == 0 else 0.002
-        ok = any(abs(n - c) <= max(tol * abs(c), 0.006)
+        # abs(n) vs abs(c): "US$ 165.527 abaixo da mediana" confere com diferenca_vs_mediana = -165527
+        ok = any(abs(abs(n) - abs(c)) <= max(tol * abs(c), 0.006)
                  or (abs(c) <= 1 and abs(n - 100 * c) <= max(100 * tol * abs(c), 0.06))   # 0,944 -> 94,4%
                  for c in conhecidos)
         if not ok:
