@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#075e54">
-<title>Assistente de Aluguéis</title>
+<title>Assistente de Salários</title>
 <style>
   :root {
     --topo: #075e54;          /* barra superior */
@@ -148,9 +148,9 @@
 <body>
 <div class="app">
   <header>
-    <div class="avatar" aria-hidden="true">🤖</div>
+    <div class="avatar" aria-hidden="true">💼</div>
     <div class="contato">
-      <h1 id="titulo">Assistente de Aluguéis</h1>
+      <h1 id="titulo">Assistente de Salários</h1>
       <p id="status">online</p>
     </div>
     <button id="nova" class="icone" type="button" title="Nova conversa" aria-label="Nova conversa">
@@ -174,10 +174,13 @@
 
 <script>
   // ---- textos da página (troquem aqui quando mudarem o dataset) ----
-  const BOAS_VINDAS = "Olá! 👋 Posso responder perguntas sobre o dataset de aluguéis ou estimar o aluguel de um imóvel.";
+  const BOAS_VINDAS = "Olá! 👋 Sou o Assistente de Salários. Conheço cerca de 98 mil vagas de emprego de 45 países (2024 a 2026), com salário anual em dólares.
+
+Posso responder perguntas sobre esses dados ou estimar o salário de uma vaga: é só me dizer o país, a área e o cargo.";
   const SUGESTOES = [
-    "Qual bairro tem o aluguel médio mais alto?",
-    "Quanto custa um apê de 80 m², 2 quartos, 1 vaga no Centro?",
+    "Qual país paga mais?",
+    "Quanto ganha um gerente de vendas no Canadá?",
+    "Qual área paga mais nos Estados Unidos?",
     "O modelo é confiável?",
     "Explique o modelo para um leigo",
   ];
