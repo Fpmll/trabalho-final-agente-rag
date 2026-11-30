@@ -44,7 +44,7 @@ e = F.estatisticas(F.ALVO, "area", {"pais": "Canadá", "senioridade": "Sênior"}
 print("11. Estatísticas com filtro:", e["filtros_aplicados"], e["vagas_consideradas"], e["por_grupo"][:2])
 assert e["filtros_aplicados"] == {"pais": "Canadá", "senioridade": "Sênior"}
 e = F.estatisticas(F.ALVO, "", {"pais": "Brasil"})
-print("12. Filtro por país pequeno (Brasil -> pais_original):", e["filtros_aplicados"], e["resumo"])
+print("12. Filtro por país pequeno (Brasil -> pais_original):", e["filtros_aplicados"], e["resumo_salario_anual_usd"])
 assert e["filtros_aplicados"] == {"pais_original": "Brazil"}
 
 print("13. RAG:")

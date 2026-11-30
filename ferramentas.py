@@ -326,6 +326,10 @@ def _aplicar_filtros(filtros: dict | None) -> tuple[pd.DataFrame, dict, list[str
     return base, usados, avisos
 
 
+# nomes em português no CONTEXTO: o Gemini entendia mal "median"/"mean" (respondeu "o contexto não traz a mediana")
+NOMES_PT = {"count": "vagas", "mean": "media", "median": "mediana", "min": "minimo", "max": "maximo"}
+
+
 def estatisticas(coluna: str, agrupar_por: str = "", filtros: dict | None = None) -> dict:
     """Estatísticas REAIS (contagem, média, mediana, mín., máx.) do salário, opcionalmente
     filtradas (além do kit) e por grupo (ordenado da maior para a menor mediana)."""
@@ -349,7 +353,9 @@ def estatisticas(coluna: str, agrupar_por: str = "", filtros: dict | None = None
         # grupos com pouquíssimas vagas não entram no ranking (1 vaga não diz qual área "paga mais")
         minimo = 10 if len(base) >= 1000 else 3
         poucas = tabela[tabela["count"] < minimo]
-        saida["por_grupo"] = json.loads(tabela[tabela["count"] >= minimo].head(30).to_json(orient="records", force_ascii=False))
+        tabela = tabela.rename(columns=NOMES_PT)
+        poucas = poucas.rename(columns=NOMES_PT)
+        saida["por_grupo"] = json.loads(tabela[tabela["vagas"] >= minimo].head(30).to_json(orient="records", force_ascii=False))
         saida["ordem"] = "da maior para a menor mediana"
         if len(poucas):
             saida["grupos_fora_do_ranking_por_terem_poucas_vagas"] = json.loads(
@@ -357,7 +363,11 @@ def estatisticas(coluna: str, agrupar_por: str = "", filtros: dict | None = None
             saida["regra_do_ranking"] = f"só entram no ranking grupos com pelo menos {minimo} vagas"
         return saida
     serie = base[coluna].agg(resumo).round(0)
-    saida["resumo"] = {k: (None if pd.isna(v) else float(v)) for k, v in serie.items()}
+    saida["resumo_salario_anual_usd"] = {NOMES_PT[k]: (None if pd.isna(v) else float(v)) for k, v in serie.items()}
+    filtro_txt = (" com " + ", ".join(f"{k} = {v}" for k, v in usados.items())) if usados else " do dataset"
+    saida["resumo_em_texto"] = (f"Nas {int(serie['count'])} vagas{filtro_txt}, o salário anual MEDIANO é US$ {serie['median']:.0f} "
+                                f"e o salário anual MÉDIO é US$ {serie['mean']:.0f} (mínimo US$ {serie['min']:.0f}, "
+                                f"máximo US$ {serie['max']:.0f}).")
     return saida
 
 
