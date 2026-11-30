@@ -12,7 +12,7 @@ import sys
 
 import pandas as pd
 
-from ferramentas import ALVO, CATEGORICAS, DF, METRICAS, MODELO, NUMERICAS, conferir_transformacao, para_o_modelo
+from ferramentas import ALVO, CATEGORICAS, DF, ENTRADAS, METRICAS, MODELO, NUMERICAS, conferir_transformacao, para_o_modelo
 
 pd.set_option("display.width", 200, "display.max_columns", None)
 CLASSIF = hasattr(MODELO, "classes_")          # classificador do sklearn (Pipeline incluso) tem classes_
@@ -29,8 +29,10 @@ if CLASSIF:
         print(f"\n== Classes de {ALVO} por {col} (contagem)\n", pd.crosstab(DF[col], DF[ALVO], margins=True))
         print(f"\n== Classes de {ALVO} por {col} (proporção na linha)\n", pd.crosstab(DF[col], DF[ALVO], normalize="index").round(4))
 else:
-    for col in CATEGORICAS:
-        print(f"\n== {ALVO} por {col}\n", DF.groupby(col)[ALVO].agg(["count", "mean", "median", "min", "max"]).round(2))
+    print(f"\n== {ALVO} no dataset inteiro\n", DF[ALVO].agg(["count", "mean", "median", "min", "max"]).round(2).to_string())
+    for col in CATEGORICAS + ["pais_original", "ano", "cargo_de_gestao"]:
+        print(f"\n== {ALVO} por {col}\n", DF.groupby(col)[ALVO].agg(["count", "mean", "median", "min", "max"]).round(2)
+              .sort_values("median", ascending=False).to_string())
 if alvo_num:
     print("\n== Correlação com o alvo (numéricas)\n", DF[NUMERICAS + [ALVO]].corr()[ALVO].drop(ALVO).round(3))
 elif DF[ALVO].nunique() == 2:
@@ -38,7 +40,7 @@ elif DF[ALVO].nunique() == 2:
     print(f"\n== Correlação das numéricas com {ALVO}=={pos!r} (0/1)\n", DF[NUMERICAS].corrwith((DF[ALVO] == pos).astype(int)).round(3))
 
 entradas = pd.read_csv(sys.argv[1]) if len(sys.argv) > 1 else DF.drop(columns=ALVO).head(3)
-entradas = entradas[NUMERICAS + CATEGORICAS]
+entradas = entradas[ENTRADAS]
 print("\n== Previsões do modelo")
 saida = entradas.copy()
 X_modelo = pd.concat([para_o_modelo(e) for e in entradas.to_dict("records")], ignore_index=True)   # PONTE

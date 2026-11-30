@@ -1,5 +1,5 @@
 """Testa dados, modelo, RAG e verificação SEM gastar cota do Gemini:  python testar_sem_api.py
-Genérico: monta os exemplos a partir da 1ª linha do CSV (funciona em regressão e classificação)."""
+Adaptado ao dataset de salários: cada teste tem um assert, e o script termina com "TODOS OS TESTES PASSARAM"."""
 import os
 os.environ.setdefault("GEMINI_API_KEY", "teste-offline")       # o Gemini não é chamado aqui
 
@@ -7,25 +7,57 @@ import ferramentas as F
 from agente import verificar
 from recuperacao import RECUPERADOR
 
-print("Conferência da ponte legível -> modelo:", F.conferir_transformacao())
-linha = F.DF.iloc[0]
-exemplo = {a: str(F._nativo(linha[a])) for a in F.ATRIBUTOS}
-print("0. Exemplo (1ª linha do CSV):", exemplo)
-print("1. Faltando:", F.faltando({a: v for a, v in list(exemplo.items())[:-2]}))
+conf = F.conferir_transformacao()
+print("Conferência da ponte legível -> modelo:", conf)
+assert conf["ok"], conf
+
+exemplo = {"pais": "EUA", "area": "Vendas", "titulo": "Sales Manager", "senioridade": "gerente", "setor": "", "ano": "2025"}
+print("1. Faltando (sem título e área):", F.faltando({"pais": "Canadá"}))
+assert F.faltando({"pais": "Canadá"}) == ["area", "titulo"]
+
 entrada, erros, alertas = F.preparar(exemplo)
 print("2. Preparar:", entrada, erros, alertas)
-assert not erros, f"a 1ª linha do CSV deveria ser válida: {erros}"
+assert not erros and entrada["pais"] == "Estados Unidos" and entrada["senioridade"] == "Gerente"
+assert entrada["setor"] == F.NAO_INFORMADO                      # opcional vazio -> padrão + alerta
 p = F.prever(entrada)
 print("3. Previsão:", p)
-print("4. Casos semelhantes:", {k: v for k, v in F.casos_semelhantes(entrada, p["previsao"]).items() if k != "casos"})
-num = F.NUMERICAS[0]
-print("5. Fora da faixa (alerta):", F.preparar({**exemplo, num: str(F.FAIXAS[num][1] * 10 + 1)})[2])
-if F.CATEGORICAS:
-    print("6. Erro (categoria):", F.preparar({**exemplo, F.CATEGORICAS[0]: "Categoria-Que-Nao-Existe"})[1])
-print("7. Estatísticas:", F.estatisticas(F.ALVO, F.AGRUPAMENTOS[0] if F.AGRUPAMENTOS else ""))
-print("8. RAG:")
-for pergunta in ["qual variável mais influencia?", "o modelo é confiável?", "receita de bolo"]:
-    print("  ", pergunta, "->", [(t["similaridade"], t["trecho"][:60]) for t in RECUPERADOR.buscar(pergunta)])
-print("9. Verificação OK  :", verificar(f"Métricas: {list(F.METRICAS.values())[1]}".replace(".", ","), {"m": F.METRICAS}, []))
-print("10. Verificação FALHA:", verificar("O valor é 9.999,00", {"previsao_do_modelo": p}, []))
-print("11. Teste do ERRO de domínio: escrevam aqui um caso IMPOSSÍVEL do seu domínio e confiram que vira erro.")
+assert 10_000 < p["previsao"] < 300_000
+c = F.casos_semelhantes(entrada, p["previsao"])
+print("4. Casos semelhantes:", {k: v for k, v in c.items() if k != "exemplos"})
+assert c["quantidade_de_casos"] >= 5
+
+print("5. Fora da faixa (alerta):", F.preparar({**exemplo, "ano": "2035"})[2])
+assert F.preparar({**exemplo, "ano": "2035"})[0]["ano"] == 2026 and any("fora da faixa" in a for a in F.preparar({**exemplo, "ano": "2035"})[2])
+print("6. País pequeno (alerta):", F.preparar({**exemplo, "pais": "Brasil"})[2])
+assert F.preparar({**exemplo, "pais": "Brasil"})[0]["pais"] == F.OUTROS
+print("7. Erro (país inexistente):", F.preparar({**exemplo, "pais": "Marte"})[1])
+assert F.preparar({**exemplo, "pais": "Marte"})[1]
+print("8. Erro de DOMÍNIO (ano impossível):", F.preparar({**exemplo, "ano": "1500"})[1])
+assert F.preparar({**exemplo, "ano": "1500"})[1]
+print("9. Erro de DOMÍNIO (título sem texto):", F.preparar({**exemplo, "titulo": "123"})[1])
+assert F.preparar({**exemplo, "titulo": "123"})[1]
+
+e = F.estatisticas(F.ALVO, "pais")
+print("10. Estatísticas por país (3 primeiros):", e["por_grupo"][:3])
+assert e["por_grupo"][0]["pais"] == "Suíça"
+e = F.estatisticas(F.ALVO, "area", {"pais": "Canadá", "senioridade": "Sênior"})
+print("11. Estatísticas com filtro:", e["filtros_aplicados"], e["vagas_consideradas"], e["por_grupo"][:2])
+assert e["filtros_aplicados"] == {"pais": "Canadá", "senioridade": "Sênior"}
+e = F.estatisticas(F.ALVO, "", {"pais": "Brasil"})
+print("12. Filtro por país pequeno (Brasil -> pais_original):", e["filtros_aplicados"], e["resumo"])
+assert e["filtros_aplicados"] == {"pais_original": "Brazil"}
+
+print("13. RAG:")
+for pergunta in ["qual variável mais influencia o salário?", "o modelo é confiável?", "por que usaram log?",
+                 "qual país paga mais?", "receita de bolo"]:
+    achados = RECUPERADOR.buscar(pergunta)
+    print("  ", pergunta, "->", [(t["similaridade"], t["trecho"][:60]) for t in achados])
+assert RECUPERADOR.buscar("receita de bolo") == []
+
+ok = verificar(f"O R² do modelo é {str(F.METRICAS['r2_teste']).replace('.', ',')} e o MAE é US$ {F.METRICAS['mae_teste']:,.0f}".replace(",", "."),
+               {"m": F.METRICAS}, [])
+print("14. Verificação OK  :", ok)
+falha = verificar("O salário previsto é US$ 999.999", {"previsao_do_modelo": p}, [])
+print("15. Verificação FALHA:", falha)
+assert falha == [999999.0]
+print("\nTODOS OS TESTES PASSARAM")
