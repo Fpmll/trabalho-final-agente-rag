@@ -288,6 +288,7 @@ def casos_semelhantes(entrada: dict, previsao: float | None = None, minimo: int 
         "mediana_real_dos_casos": round(mediana, 0),
         "media_real_dos_casos": round(float(reais.mean()), 0),
         "faixa_central_80_porcento": [round(p10, 0), round(p90, 0)],
+        "faixa_central_explicacao": "80% das vagas semelhantes ficam nesta faixa (do percentil 10 ao percentil 90)",
         "exemplos": json.loads(exemplos.to_json(orient="records", force_ascii=False)),
         "observacao": "os casos vêm do mesmo dataset usado no treino: a comparação é indicativa, não uma prova",
     }

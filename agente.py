@@ -172,6 +172,22 @@ def verificar(resposta: str, contexto: dict, textos_confiaveis: list[str]) -> li
     return suspeitos
 
 
+# ---------------------------------------------------------------- memória da última previsão
+# As respostas de previsão começam com "Dados usados: país X, área Y, cargo Z, senioridade W, setor V, ano N"
+# (regra do prompts/responder.md). Lemos essa linha com regex, sem depender do Gemini, para que
+# "essa previsão faz sentido?" avalie exatamente a mesma vaga.
+_DADOS_USADOS = re.compile(r"Dados usados:\s*país (.+?), área (.+?), cargo (.+?), senioridade (.+?), setor (.+?), ano (\d{4})")
+
+
+def _ultima_entrada(historico: list[dict]) -> dict:
+    for item in reversed(historico[-MAX_HISTORICO:]):
+        if item.get("papel") == "model":
+            m = _DADOS_USADOS.search(str(item.get("texto", "")))
+            if m:
+                return dict(zip(["pais", "area", "titulo", "senioridade", "setor", "ano"], (g.strip(" .") for g in m.groups())))
+    return {}
+
+
 # ---------------------------------------------------------------- pipeline completo
 def responder(mensagem: str, historico: list[dict]) -> dict:
     inicio = time.monotonic()
@@ -179,6 +195,11 @@ def responder(mensagem: str, historico: list[dict]) -> dict:
     info = interpretar(mensagem, historico)                                   # 1
     intencao = info["intencao"]
     etapas.append(f"interpretação: {intencao}")
+    if intencao == "explicacao":           # "essa previsão faz sentido?" -> a MESMA vaga da última previsão
+        anterior = _ultima_entrada(historico)
+        if anterior:
+            info["atributos"] = {**anterior, **{k: v for k, v in info["atributos"].items() if v}}
+            etapas.append("contexto: dados da previsão anterior")
 
     if intencao == "fora_escopo":
         return {"resposta": "Posso ajudar só com perguntas sobre este dataset e o modelo de previsão. "
