@@ -76,8 +76,13 @@ def _esquema_interpretacao() -> dict:
                           "required": list(F.ATRIBUTOS)},
             "consulta": {"type": "object",
                          "properties": {"coluna": {"type": "string", "enum": F.COLUNAS_CONSULTA},
-                                        "agrupar_por": {"type": "string", "enum": [""] + F.AGRUPAMENTOS}},
-                         "required": ["coluna", "agrupar_por"]},
+                                        "agrupar_por": {"type": "string", "enum": [""] + F.AGRUPAMENTOS},
+                                        # além do kit: filtros de igualdade ("no Canadá", "só cargos de gestão")
+                                        "filtros": {"type": "object",
+                                                    "properties": {f: {"type": "string", "description": "vazio = sem filtro"}
+                                                                   for f in F.FILTROS},
+                                                    "required": list(F.FILTROS)}},
+                         "required": ["coluna", "agrupar_por", "filtros"]},
             "busca": {"type": "string"},
         },
         "required": ["intencao", "atributos", "consulta", "busca"],
@@ -86,14 +91,15 @@ def _esquema_interpretacao() -> dict:
 
 def interpretar(mensagem: str, historico: list[dict]) -> dict:
     descricao = "\n".join(
-        f"- {nome}: {info['descricao']} ({info['tipo']}"
+        f"- {nome}: {info['descricao']} ({'obrigatório' if info['obrigatorio'] else 'opcional'}"
         + (f"; opções: {', '.join(info['valores'])}" if info.get("valores") else "") + ")"
         for nome, info in F.ATRIBUTOS.items())
     # .replace (e não .format) para o prompt poder ter exemplos com { } sem quebrar
     sistema = ((PROMPTS / "interpretar.md").read_text(encoding="utf-8")
                .replace("{atributos}", descricao)
                .replace("{colunas}", ", ".join(F.COLUNAS_CONSULTA))
-               .replace("{agrupamentos}", ", ".join(F.AGRUPAMENTOS) or "(nenhum)"))
+               .replace("{agrupamentos}", ", ".join(F.AGRUPAMENTOS) or "(nenhum)")
+               .replace("{filtros}", ", ".join(F.FILTROS)))
     bruto = _gemini(sistema, _conversa(historico, mensagem), _esquema_interpretacao())
     try:
         dados = json.loads(bruto)
@@ -185,8 +191,11 @@ def responder(mensagem: str, historico: list[dict]) -> dict:
     if intencao == "dados":
         c = info["consulta"]
         if c.get("coluna"):
-            contexto["estatisticas"] = F.estatisticas(c["coluna"], c.get("agrupar_por", ""))
-            etapas.append(f"estatísticas: {c['coluna']}" + (f" por {c['agrupar_por']}" if c.get("agrupar_por") else ""))
+            filtros = {k: v for k, v in (c.get("filtros") or {}).items() if str(v).strip()}
+            contexto["estatisticas"] = F.estatisticas(c["coluna"], c.get("agrupar_por", ""), filtros)
+            usados = contexto["estatisticas"].get("filtros_aplicados", {})
+            etapas.append(f"estatísticas: {c['coluna']}" + (f" por {c['agrupar_por']}" if c.get("agrupar_por") else "")
+                          + (" com filtro " + ", ".join(f"{k}={v}" for k, v in usados.items()) if usados else ""))
 
     # "essa previsão faz sentido?" (explicação) com todos os dados também roda o modelo e os casos
     precisa_prever = intencao == "previsao" or (intencao == "explicacao" and not F.faltando(info["atributos"]))
@@ -198,7 +207,10 @@ def responder(mensagem: str, historico: list[dict]) -> dict:
                 + (f" (opções: {', '.join(F.ATRIBUTOS[a]['valores'])})" if F.ATRIBUTOS[a].get("valores") else "")
                 for a in falta)
             etapas.append(f"faltam: {', '.join(falta)}")
-            return {"resposta": f"Para fazer a estimativa, preciso que você informe: {pedidos}.", "etapas": etapas}
+            opcionais = ", ".join(F.ATRIBUTOS[a]["descricao"] for a, i in F.ATRIBUTOS.items() if not i["obrigatorio"])
+            return {"resposta": f"Para fazer a estimativa, preciso que você informe: {pedidos}.\n\n"
+                                f"Se souber, informe também: {opcionais}. Isso deixa a estimativa mais precisa.",
+                    "etapas": etapas}
         entrada, erros, alertas = F.preparar(info["atributos"])
         contexto["entrada_usada"] = entrada
         if erros:
@@ -211,7 +223,8 @@ def responder(mensagem: str, historico: list[dict]) -> dict:
             contexto["previsao_do_modelo"] = previsao
             contexto["alertas"] = alertas
             contexto["casos_semelhantes"] = F.casos_semelhantes(entrada, previsao["previsao"])
-            etapas.append("modelo: previsão" + (" (extrapolação)" if alertas else ""))
+            fora = any("fora da faixa" in a for a in alertas)
+            etapas.append("modelo: previsão" + (" (com alerta: fora da faixa do dataset)" if fora else ""))
             etapas.append("validação: casos semelhantes")
 
     pedido = (f"PERGUNTA DO USUÁRIO:\n{mensagem}\n\n"
