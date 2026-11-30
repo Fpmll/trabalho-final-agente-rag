@@ -1,6 +1,76 @@
 {
-  "modelo": "KNN (k=7, weights=distance)",
-  "r2_teste": 0.944,
-  "mae_teste": 247.5,
+  "modelo": "MLP (128, 64 neurônios, tanh, alpha=0,01) com alvo em log; treino balanceado por país e sem salários atípicos",
+  "r2_teste": 0.367,
+  "r2_log_teste": 0.671,
+  "mae_teste": 20566.49,
+  "rmse_teste": 35414.12,
+  "erro_percentual_mediano_teste": 25.3,
+  "erro_percentual_mediano_eua": 26.3,
+  "erro_percentual_mediano_fora_dos_eua": 24.0,
+  "baseline_mae_mediana": 31115.92,
+  "vagas_treino": 53682,
+  "vagas_teste": 8000,
+  "erro_por_pais": {
+    "Estados Unidos": {
+      "vagas_no_teste": 4597,
+      "mae": 24354.2,
+      "erro_percentual_mediano": 26.3
+    },
+    "Canadá": {
+      "vagas_no_teste": 1435,
+      "mae": 16129.2,
+      "erro_percentual_mediano": 24.2
+    },
+    "França": {
+      "vagas_no_teste": 873,
+      "mae": 17831.5,
+      "erro_percentual_mediano": 18.6
+    },
+    "Índia": {
+      "vagas_no_teste": 567,
+      "mae": 5621.1,
+      "erro_percentual_mediano": 34.7
+    },
+    "Alemanha": {
+      "vagas_no_teste": 216,
+      "mae": 27855.6,
+      "erro_percentual_mediano": 29.0
+    },
+    "Singapura": {
+      "vagas_no_teste": 107,
+      "mae": 9477.9,
+      "erro_percentual_mediano": 16.9
+    },
+    "Países Baixos": {
+      "vagas_no_teste": 72,
+      "mae": 14819.3,
+      "erro_percentual_mediano": 15.2
+    },
+    "Outros países": {
+      "vagas_no_teste": 36,
+      "mae": 25080.6,
+      "erro_percentual_mediano": 74.6
+    },
+    "Reino Unido": {
+      "vagas_no_teste": 30,
+      "mae": 14185.3,
+      "erro_percentual_mediano": 16.1
+    },
+    "Suíça": {
+      "vagas_no_teste": 29,
+      "mae": 21854.2,
+      "erro_percentual_mediano": 15.6
+    },
+    "Áustria": {
+      "vagas_no_teste": 29,
+      "mae": 13480.6,
+      "erro_percentual_mediano": 17.1
+    },
+    "Espanha": {
+      "vagas_no_teste": 9,
+      "mae": 25028.7,
+      "erro_percentual_mediano": 53.3
+    }
+  },
   "sklearn_version": "1.9.1"
 }

@@ -1,47 +1,57 @@
 [
  {
   "entrada": {
-   "area_m2": 56.0,
-   "quartos": 1,
-   "vagas": 2,
-   "bairro": "Passo dos Fortes"
+   "pais": "Estados Unidos",
+   "area": "Saúde",
+   "senioridade": "Não informada",
+   "setor": "Não informado",
+   "titulo": "BILINGUAL FAMILY PRACTICE PHYSICIAN",
+   "ano": 2025
   },
-  "previsao_no_treino": 1809.959532771386
+  "previsao_no_treino": 75380.8304901331
  },
  {
   "entrada": {
-   "area_m2": 66.0,
-   "quartos": 4,
-   "vagas": 2,
-   "bairro": "Centro"
+   "pais": "Estados Unidos",
+   "area": "Saúde",
+   "senioridade": "Não informada",
+   "setor": "Não informado",
+   "titulo": "LPN/LVNLTC",
+   "ano": 2025
   },
-  "previsao_no_treino": 3564.6527382257773
+  "previsao_no_treino": 75380.8304901331
  },
  {
   "entrada": {
-   "area_m2": 31.0,
-   "quartos": 3,
-   "vagas": 1,
-   "bairro": "Centro"
+   "pais": "Estados Unidos",
+   "area": "Atendimento ao cliente",
+   "senioridade": "Não informada",
+   "setor": "Administrativo e escritório",
+   "titulo": "Receptionist",
+   "ano": 2024
   },
-  "previsao_no_treino": 1414.0
+  "previsao_no_treino": 42256.3304466296
  },
  {
   "entrada": {
-   "area_m2": 200.0,
-   "quartos": 1,
-   "vagas": 1,
-   "bairro": "Centro"
+   "pais": "Estados Unidos",
+   "area": "Saúde",
+   "senioridade": "Não informada",
+   "setor": "Não informado",
+   "titulo": "Psychiatric Nurse Practitioner (PMHNP-BC) - Springfield, MA (Remote)",
+   "ano": 2025
   },
-  "previsao_no_treino": 5467.677301813407
+  "previsao_no_treino": 75380.8304901331
  },
  {
   "entrada": {
-   "area_m2": 198.0,
-   "quartos": 1,
-   "vagas": 0,
-   "bairro": "Jardim Itália"
+   "pais": "Estados Unidos",
+   "area": "Design",
+   "senioridade": "Diretor",
+   "setor": "Operações e consultoria",
+   "titulo": "Senior Director for Garden Design and Display",
+   "ano": 2026
   },
-  "previsao_no_treino": 4535.45239184054
+  "previsao_no_treino": 158476.35046831024
  }
 ]
