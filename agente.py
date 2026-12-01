@@ -172,6 +172,23 @@ def verificar(resposta: str, contexto: dict, textos_confiaveis: list[str]) -> li
     return suspeitos
 
 
+# ---------------------------------------------------------------- modo de comparação SEM RAG (demonstração)
+def responder_sem_rag(mensagem: str) -> dict:
+    """Mesma pergunta respondida pelo Gemini só com a persona: sem RAG, sem estatísticas, sem modelo.
+    Serve para a demonstração "com × sem RAG". A etapa 5 roda mesmo assim, contra as métricas e os
+    fatos reais do dataset, para mostrar quantos números da resposta não têm respaldo nos dados."""
+    resposta = _gemini(INSTRUCOES, _conversa([], mensagem))
+    suspeitos = verificar(resposta, {"metricas": F.METRICAS}, F.fatos_do_dataset())
+    etapas = ["modo: SEM RAG (Gemini só com a persona: sem base de conhecimento, sem dados e sem modelo)"]
+    if suspeitos:
+        resposta += ("\n\n(⚠️ Comparação: " + ", ".join(f"{n:g}" for n in suspeitos)
+                     + " não aparece(m) nos dados nem nas métricas reais.)")
+        etapas.append(f"verificação: {len(suspeitos)} número(s) sem respaldo nos dados")
+    else:
+        etapas.append("verificação: nenhum número inventado detectado")
+    return {"resposta": resposta or "(sem resposta)", "etapas": etapas}
+
+
 # ---------------------------------------------------------------- memória da última previsão
 # As respostas de previsão começam com "Dados usados: país X, área Y, cargo Z, senioridade W, setor V, ano N"
 # (regra do prompts/responder.md). Lemos essa linha com regex, sem depender do Gemini, para que

@@ -96,6 +96,7 @@ testar_bateria.py      bateria de 12+ perguntas com o Gemini
 - Base de conhecimento dividida em 4 arquivos com trechos curtos e autoexplicativos.
 
 **Interface e testes**
+- **Botão "RAG: ligado/desligado"** na página (para a demonstração): com o RAG desligado, a MESMA pergunta vai ao Gemini só com a persona (`agente.responder_sem_rag`), a resposta aparece numa bolha amarela "SEM RAG" e a etapa 5 roda mesmo assim, apontando os números sem respaldo nos dados. Essas respostas não entram no histórico da conversa.
 - Página de chat no estilo de app de mensagens: bolhas, horário, "digitando...", aviso de "acordando o servidor", sugestões clicáveis e etapas 🔧 em destaque.
 - `testar_sem_api.py` reescrito com **asserts** (ponte, validação, erros de domínio, filtros, RAG, verificação).
 - `testar_bateria.py`: simula as categorias da bateria do professor e salva o resultado para o relatório.

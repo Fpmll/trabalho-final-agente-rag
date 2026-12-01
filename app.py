@@ -74,7 +74,10 @@ def chat():
     historico = [h for h in historico if isinstance(h, dict)] if isinstance(historico, list) else []
 
     try:
-        resultado = agente.responder(mensagem, historico)
+        if dados.get("modo") == "sem_rag":           # botão de comparação da página (demonstração)
+            resultado = agente.responder_sem_rag(mensagem)
+        else:
+            resultado = agente.responder(mensagem, historico)
     except errors.APIError as e:
         app.logger.warning("Erro do Gemini: %s", e)
         if getattr(e, "code", None) == 429:

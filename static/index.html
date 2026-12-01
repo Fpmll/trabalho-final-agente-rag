@@ -139,6 +139,20 @@
   #enviar:active { transform: scale(.94); }
   #enviar:disabled { opacity: .55; cursor: wait; }
 
+  /* modo de comparação SEM RAG (demonstração) */
+  #modoRag {
+    border: 1px solid rgba(255,255,255,.6); background: transparent; color: #fff; cursor: pointer;
+    border-radius: 14px; padding: 4px 10px; font: inherit; font-size: .75rem; font-weight: 600; white-space: nowrap;
+  }
+  #modoRag.desligado { background: #ffd54f; color: #3b2f00; border-color: #ffd54f; }
+  .msg.semrag { background: #fff8d6; border: 1px dashed #c9a400; }
+  .msg.semrag::before { display: none; }
+  .selo {
+    display: table; font-size: .68rem; font-weight: 700; color: #7a5d00; background: #ffe58a;
+    border-radius: 4px; padding: 1px 6px; margin-bottom: 4px;
+  }
+  header.semrag { background: #6d5a00; }
+
   @media (max-width: 600px) {
     #mensagens { padding: 10px 10px 6px; }
     .msg { max-width: 86%; }
@@ -153,6 +167,7 @@
       <h1 id="titulo">Assistente de Salários</h1>
       <p id="status">online</p>
     </div>
+    <button id="modoRag" type="button" title="Liga/desliga o RAG para comparar as respostas (demonstração)">RAG: ligado</button>
     <button id="nova" class="icone" type="button" title="Nova conversa" aria-label="Nova conversa">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.74 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
     </button>
@@ -199,11 +214,16 @@
 
   function rolar() { caixa.scrollTop = caixa.scrollHeight; }
 
-  function mostrar(texto, classe, etapas) {
+  function mostrar(texto, classe, etapas, semRag) {
     const div = document.createElement("div");
-    div.className = "msg " + classe;
+    div.className = "msg " + classe + (semRag ? " semrag" : "");
     if (classe !== "erro" && classe !== ultimoAutor) div.classList.add("cauda");
     ultimoAutor = classe;
+    if (semRag) {                                 // deixa claro que esta resposta NÃO usou o pipeline
+      const selo = document.createElement("div");
+      selo.className = "selo"; selo.textContent = "SEM RAG · só o Gemini, sem os dados";
+      div.appendChild(selo);
+    }
     div.appendChild(document.createTextNode(texto));   // textContent evita injeção de HTML (XSS)
 
     if (classe !== "erro") {
@@ -259,6 +279,19 @@
     });
   }
 
+  // Botão de demonstração: desliga o RAG para mostrar a MESMA pergunta respondida só pelo Gemini.
+  // As respostas sem RAG não entram no histórico da conversa.
+  let semRag = false;
+  const botaoRag = document.getElementById("modoRag");
+  botaoRag.addEventListener("click", () => {
+    semRag = !semRag;
+    botaoRag.textContent = semRag ? "RAG: desligado" : "RAG: ligado";
+    botaoRag.classList.toggle("desligado", semRag);
+    document.querySelector("header").classList.toggle("semrag", semRag);
+    status.textContent = semRag ? "modo de comparação: SEM RAG" : "online";
+    entrada.focus();
+  });
+
   document.getElementById("nova").addEventListener("click", iniciar);   // esquece a conversa anterior
   iniciar();
 
@@ -280,20 +313,20 @@
         signal: limite.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagem: texto, historico })
+        body: JSON.stringify(semRag ? { mensagem: texto, modo: "sem_rag" } : { mensagem: texto, historico })
       });
       clearTimeout(relogio);
       const dados = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(dados.erro || "Erro no servidor");
       bolha.remove(); ultimoAutor = "user";
-      mostrar(dados.resposta, "model", dados.etapas);
-      historico.push({ papel: "user", texto }, { papel: "model", texto: dados.resposta });
+      mostrar(dados.resposta, "model", dados.etapas, semRag);
+      if (!semRag) historico.push({ papel: "user", texto }, { papel: "model", texto: dados.resposta });
     } catch (e) {
       bolha.remove(); ultimoAutor = "user";
       mostrar("⚠️ " + (e.name === "AbortError" ? "O servidor demorou demais. Se o app estava dormindo, tente de novo." : e.message), "erro");
     } finally {
       clearTimeout(acordando);
-      status.textContent = "online";
+      status.textContent = semRag ? "modo de comparação: SEM RAG" : "online";
       botao.disabled = false;
       entrada.focus();
     }
