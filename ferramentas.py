@@ -91,7 +91,7 @@ SINONIMOS = {
     "setor": {"nao sei": NAO_INFORMADO, "nao informada": NAO_INFORMADO, "ti": "Software e TI", "tecnologia": "Software e TI"},
     "area": {"ti": "Suporte de TI", "software": "Engenharia de software", "desenvolvimento": "Engenharia de software",
              "programacao": "Engenharia de software", "rh": "Recursos humanos", "dados": "Dados", "ciencia de dados": "Dados",
-             "financeiro": "Finanças", "comercial": "Vendas", "outra": "Outras áreas", "outros": "Outras áreas"},
+             "financeiro": "Finanças", "comercial": "Vendas", "outra": "Outras áreas", "enfermagem": "Saúde", "medicina": "Saúde", "professor": "Educação", "contabilidade": "Finanças", "advogado": "Jurídico", "motorista": "Logística",},
 }
 # Países do dataset agrupados em "Outros países" (menos de 100 vagas): o usuário pode citá-los em português.
 PAISES_PEQUENOS = {"brasil": "Brazil", "mexico": "Mexico", "irlanda": "Ireland", "belgica": "Belgium",

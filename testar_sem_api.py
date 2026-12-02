@@ -60,4 +60,5 @@ print("14. Verificação OK  :", ok)
 falha = verificar("O salário previsto é US$ 999.999", {"previsao_do_modelo": p}, [])
 print("15. Verificação FALHA:", falha)
 assert falha == [999999.0]
+assert F.preparar({**exemplo, "area": "enfermagem"})[0]["area"] == "Saúde"
 print("\nTODOS OS TESTES PASSARAM")
