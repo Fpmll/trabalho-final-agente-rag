@@ -101,3 +101,9 @@ testar_bateria.py      bateria de 12+ perguntas com o Gemini
 - `testar_sem_api.py` reescrito com **asserts** (ponte, validação, erros de domínio, filtros, RAG, verificação).
 - `testar_bateria.py`: simula as categorias da bateria do professor e salva o resultado para o relatório.
 - Prompt de interpretação com regra explícita para separar "dados" (grupos) de "previsão" (uma vaga), corrigida depois dos testes.
+
+## Divisão do trabalho
+
+- **Felipe Marinello:** aplicou as melhorias pedidas pelo professor no modelo (balanceamento por país e filtro de salários atípicos) e treinou o modelo final (`treinar.py`); adaptou o kit ao dataset de salários (`preparar_dados.py`, `ferramentas.py`, `agente.py`, prompts e base de conhecimento); criou a página de chat e o botão de comparação com × sem RAG; publicou o app no Render; e escreveu o relatório.
+- **Iago Luz:** acrescentou os sinônimos de área com o teste correspondente (`ferramentas.py`, `testar_sem_api.py`); escreveu o trecho "Como usar o assistente" da base de conhecimento (`conhecimento/05_como_usar.md`); criou a chave reserva do Gemini para a apresentação; e testou o app publicado.
+- **Os dois:** revisaram as respostas da bateria de testes (`testes/bateria_resultado.md`) e prepararam juntos a demonstração e a arguição. O uso de ferramentas de IA no trabalho está descrito na declaração do relatório.
